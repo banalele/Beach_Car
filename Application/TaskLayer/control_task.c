@@ -6,7 +6,6 @@
   */
 #include "control_task.h"
 #include "gimbal_motor.h"
-#include "Judge.h"
 
 void StartCtrlTask(void const * argument)
 {

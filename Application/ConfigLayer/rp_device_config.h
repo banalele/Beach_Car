@@ -13,6 +13,7 @@
 #include "stm32h7xx_hal.h"
 #include "stdbool.h"
 #include "rp_driver_config.h"
+#include "PID.h"
 
 /* Exported macro ------------------------------------------------------------*/
 
@@ -87,6 +88,11 @@ typedef enum {
 	MOTOR_LIST,
 } dev_motor_list_e;
 
+typedef struct pid_all_struct_t
+{
+	pid_ctrl_t speed;
+	pid_ctrl_t angle;
+}pid_all_t;
 /**
  *	@brief	设备结构体定义模板
  *	@class	device

@@ -17,9 +17,7 @@ void StartMonitorTask(void const * argument)
 		rc_sensor.heart_beat(&rc_sensor);
 		imu_sensor.heart_beat(&imu_sensor.work_state);
 		Yaw_Motor.single_heart_beat(&Yaw_Motor);
-//		
-//		My_Judge_Realtime_Task(&My_Judge);
-//		cap.heartbeat(&cap);
+
 		
 		osDelay(1);
 	}

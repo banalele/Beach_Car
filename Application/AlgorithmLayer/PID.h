@@ -1,6 +1,6 @@
 #ifndef __PID_H
 #define __PID_H
-//#include "pid_conf.h"
+
 typedef struct pid_ctrl {
 	float	target;
 	float	measure;
@@ -40,6 +40,7 @@ typedef struct pid_watch {
 } pid_watch_t;
 
 void single_pid_ctrl(pid_ctrl_t *pid);
+float all_pid_calc(pid_ctrl_t *out,pid_ctrl_t *inn,float target,float mea_out,float mea_in,float inner_kp,uint8_t err_cal_mode);
 void pid_err_cal(pid_ctrl_t *pid);
 void pid_clear(pid_ctrl_t *pid);
 void pid_watch(pid_ctrl_t *pid1, pid_ctrl_t *pid2, pid_watch_t * watch);

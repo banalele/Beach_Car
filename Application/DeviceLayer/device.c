@@ -27,7 +27,4 @@ void DEVICE_Init(void)
 	Back_Group.group_init(&Back_Group);
 	Yaw_Motor.single_init(&Yaw_Motor);
 
-	/*裁判系统初始化*/
-	My_Judge_Init();;
-	cap.init(&cap);
 }

@@ -1,12 +1,10 @@
 #include "can_protocol.h"
 #include "Chassis_Motor.h"
 #include "gimbal_Motor.h"
-#include "cap_protocol.h"
-#include "judge.h"
-#include "cap.h"
+
 
 /**
- *  @brief  CAN1 ½ÓÊÕÊý¾Ý
+ *  @brief  CAN1 ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
  */
 void CAN1_rxDataHandler(uint32_t rxId, uint8_t *rxBuf)
 {
@@ -23,7 +21,7 @@ void CAN1_rxDataHandler(uint32_t rxId, uint8_t *rxBuf)
 
 
 /**
- *  @brief  CAN2 ½ÓÊÕÊý¾Ý
+ *  @brief  CAN2 ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
  */
 void CAN2_rxDataHandler(uint32_t rxId, uint8_t *rxBuf)
 {
@@ -39,7 +37,7 @@ void CAN2_rxDataHandler(uint32_t rxId, uint8_t *rxBuf)
 
 
 /**
- *  @brief  CAN3 ½ÓÊÕÊý¾Ý
+ *  @brief  CAN3 ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
  */
 void CAN3_rxDataHandler(uint32_t rxId, uint8_t *rxBuf)
 {

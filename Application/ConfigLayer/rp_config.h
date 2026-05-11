@@ -24,10 +24,6 @@
 #include "rp_user_config.h"
 
 /* Exported macro ------------------------------------------------------------*/
-/*有无超电*/
-#define CAP_ENABLE		1
-/*有无裁判系统*/
-#define JUDGE_ENABLE 	1
 
 /*选择IMU解算算法为Mahony*/
 #define IMU_USE_MAHONY  0
