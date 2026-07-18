@@ -510,38 +510,38 @@ static void Motor_ERR_Check(Motor_DM_t *motor, uint8_t err_word)
 
 /*-------------电机变量创建-------------*/
 
-Motor_DM_Born_Info_t Yaw_Born_Info =
-{
-	.stdId = 0x001,//电机控制报文ID
+// Motor_DM_Born_Info_t Yaw_Born_Info =
+// {
+// 	.stdId = 0x001,//电机控制报文ID
 	
-	.hcan = &hfdcan2,//使用的Can总线
+// 	.hcan = &hfdcan2,//使用的Can总线
 
-};
+// };
 
-Motor_DM_Rx_Info_t Yaw_Rx_Info_t;
+// Motor_DM_Rx_Info_t Yaw_Rx_Info_t;
 
-Motor_DM_Tx_Info_t Yaw_Tx_Info_t;
+// Motor_DM_Tx_Info_t Yaw_Tx_Info_t;
 
-Motor_DM_State_t Yaw_State_t;
+// Motor_DM_State_t Yaw_State_t;
 
-pid_all_t Yaw_pid =
-	{
-		.speed.kp = 0,
-		.speed.ki = 0,
-		.speed.kd = 0,
-};
-Motor_DM_t Yaw_Motor =
-	{
-		.born_info = &Yaw_Born_Info,
+// pid_all_t Yaw_pid =
+// 	{
+// 		.speed.kp = 0,
+// 		.speed.ki = 0,
+// 		.speed.kd = 0,
+// };
+// Motor_DM_t Yaw_Motor =
+// 	{
+// 		.born_info = &Yaw_Born_Info,
 
-		.rx_info = &Yaw_Rx_Info_t,
+// 		.rx_info = &Yaw_Rx_Info_t,
 
-		.tx_info = &Yaw_Tx_Info_t,
+// 		.tx_info = &Yaw_Tx_Info_t,
 
-		.state = &Yaw_State_t,
+// 		.state = &Yaw_State_t,
 
-		.single_init = &DM_Single_Motor_Init,
-};
+// 		.single_init = &DM_Single_Motor_Init,
+// };
 
 /*-------------初始化-------------*/
 /*

@@ -16,7 +16,6 @@
 /* Includes ------------------------------------------------------------------*/
 #include "drv_uart.h"
 #include "string.h"
-#include "judge_protocol.h"
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>

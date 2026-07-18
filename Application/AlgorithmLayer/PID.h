@@ -1,6 +1,6 @@
 #ifndef __PID_H
 #define __PID_H
-
+#include <stdint.h>
 typedef struct pid_ctrl {
 	float	target;
 	float	measure;
