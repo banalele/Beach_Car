@@ -23,8 +23,5 @@ void DEVICE_Init(void)
 	imu_sensor.init(&imu_sensor);
 //	
 	/*电机初始化*/
-	Front_Group.group_init(&Front_Group);
-	Back_Group.group_init(&Back_Group);
-	Yaw_Motor.single_init(&Yaw_Motor);
-
+	rm_motor_list_init();
 }

@@ -1,6 +1,6 @@
 #include "can_protocol.h"
-#include "Chassis_Motor.h"
-#include "gimbal_Motor.h"
+#include "motor.h"
+
 
 
 /**
@@ -10,10 +10,20 @@ void CAN1_rxDataHandler(uint32_t rxId, uint8_t *rxBuf)
 {
 	switch (rxId)
 	{
-		case 0x012:
-		Yaw_Motor.rx(&Yaw_Motor, rxBuf);
-		break;
-		default:
+		case ID_WHEEL_L:
+			Motor[WHEEL_L].rx(&Motor[WHEEL_L],rxBuf);
+			break;
+		
+		case ID_WHEEL_R:
+			Motor[WHEEL_R].rx(&Motor[WHEEL_R],rxBuf);
+			break;
+		
+		case ID_SCREEN:
+			Motor[SCREEN].rx(&Motor[SCREEN],rxBuf);
+			break;
+		
+		case ID_BUCKET:
+			Motor[BUCKET].rx(&Motor[BUCKET],rxBuf);
 			break;
 	}
 }
@@ -28,7 +38,7 @@ void CAN2_rxDataHandler(uint32_t rxId, uint8_t *rxBuf)
 	switch (rxId)
 	{
 		case 0x001:
-		Yaw_Motor.rx(&Yaw_Motor, rxBuf);
+		
 		break;
 		default:
 			break;

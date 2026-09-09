@@ -7,8 +7,8 @@
 #include "RM_motor.h"
 #include "rc_sensor.h"
 #include "rc_protocol.h"
-#include "gimbal_motor.h"
-#include "Chassis_Motor.h"
+#include "motor.h"
+
 /* Exported macro ------------------------------------------------------------*/
 /* Exported types ------------------------------------------------------------*/
 typedef struct dev_list_struct 

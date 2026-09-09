@@ -49,6 +49,5 @@ float RampFloat(float final, float now, float ramp);
 float DeathZoom(float input, float center, float death);
 /* 低通滤波 */
 float Lowpass(float X_last, float X_new, float K);
-
+float motor_half_cycle(float angle, float max);
 #endif
-

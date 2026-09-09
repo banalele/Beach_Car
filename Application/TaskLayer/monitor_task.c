@@ -8,7 +8,7 @@
   */
 #include "monitor_task.h"
 #include "device.h"
-#include "gimbal_motor.h"
+#include "motor.h"
 void StartMonitorTask(void const * argument)
 {
 	
@@ -16,8 +16,7 @@ void StartMonitorTask(void const * argument)
 	{
 		rc_sensor.heart_beat(&rc_sensor);
 		imu_sensor.heart_beat(&imu_sensor.work_state);
-		Yaw_Motor.single_heart_beat(&Yaw_Motor);
-
+    rm_motor_list_heart_beat();
 		
 		osDelay(1);
 	}

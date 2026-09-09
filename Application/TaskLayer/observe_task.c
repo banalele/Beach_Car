@@ -7,8 +7,7 @@
   */
 #include "observe_task.h"
 #include "imu_sensor.h"
-#include "chassis_motor.h"
-#include "gimbal_motor.h"
+#include "motor.h"
 
 void StartUpdataTask(void const * argument)
 {

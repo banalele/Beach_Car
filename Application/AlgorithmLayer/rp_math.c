@@ -21,6 +21,22 @@
 /* Exported functions --------------------------------------------------------*/
 
 /**
+ *	@brief	过半圈处理 angle：源数据 cycle:数据范围
+ */
+float motor_half_cycle(float angle, float max)
+{
+	angle = fmodf(angle, max);
+	if (fabsf(angle) > (max / 2))
+	{
+		if (angle >= 0)
+			angle += -max;
+		else
+			angle += max;
+	}
+	return angle;
+}
+
+/**
   * @brief  低通滤波
   * @param  
   * @retval 
