@@ -52,7 +52,7 @@ osThreadId_t MonitorTaskHandle;
 const osThreadAttr_t MonitorTask_attributes = {
   .name = "MonitorTask",
   .stack_size = 512 * 4,
-  .priority = (osPriority_t) osPriorityAboveNormal,
+  .priority = (osPriority_t) osPriorityNormal,
 };
 /* Definitions for CtrlTask */
 osThreadId_t CtrlTaskHandle;
@@ -75,13 +75,6 @@ const osThreadAttr_t UpdataTask_attributes = {
   .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityBelowNormal,
 };
-/* Definitions for UITask */
-osThreadId_t UITaskHandle;
-const osThreadAttr_t UITask_attributes = {
-  .name = "UITask",
-  .stack_size = 1024 * 4,
-  .priority = (osPriority_t) osPriorityBelowNormal,
-};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -92,7 +85,6 @@ void StartMonitorTask(void *argument);
 void StartCtrlTask(void *argument);
 void StartCommandTask(void *argument);
 void StartUpdataTask(void *argument);
-void StartUITask(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -134,9 +126,6 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of UpdataTask */
   UpdataTaskHandle = osThreadNew(StartUpdataTask, NULL, &UpdataTask_attributes);
-
-  /* creation of UITask */
-  UITaskHandle = osThreadNew(StartUITask, NULL, &UITask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -218,24 +207,6 @@ __weak void StartUpdataTask(void *argument)
     osDelay(1);
   }
   /* USER CODE END StartUpdataTask */
-}
-
-/* USER CODE BEGIN Header_StartUITask */
-/**
-* @brief Function implementing the UITask thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_StartUITask */
-__weak void StartUITask(void *argument)
-{
-  /* USER CODE BEGIN StartUITask */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END StartUITask */
 }
 
 /* Private application code --------------------------------------------------*/
