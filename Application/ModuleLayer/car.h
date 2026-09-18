@@ -4,7 +4,7 @@
 #include "rp_config.h"
 #include "chassis.h"
 
-#define WHEEL_UP_TO_ONCE  rc_sensor.info->thumbwheel.step[1] != last_thumbwheel_step[1]
+#define WHEEL_UP_TO_ONCE  rc_sensor.info->thumbwheel.step[0] != last_thumbwheel_step[0]
 #define WHEEL_DOWN_TO_ONCE rc_sensor.info->thumbwheel.step[2] != last_thumbwheel_step[2] 
 
 typedef enum

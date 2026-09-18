@@ -20,19 +20,19 @@ Chassis_Rc_Input_t Chassis_Rc = {0};
 Chassis_Target_t My_Chassis_Target = 
 {
 	.speed = 0.f,
-	.speed_max = 50.f,
+	.speed_max = 70.f,
 	.cycle_speed = 0.f,
 	.cycle_max = 25.f,
 };
 
 Chassis_Imu_Pid_t C_Follow_Pid = 
 {
-	.angle.kp =0.f,//4.0,//3.5,//2.8,
+	.angle.kp =2.f,
 	.angle.ki = 0,
     .angle.kd = 0,
 	.angle.a = 1.f,
 	.angle.integral_max = 10,
-	.angle.out_max = 10,
+	.angle.out_max = 150,
 	.speed.kp =0.f,//4.0,//3.5,//2.8,
 	.speed.ki = 0,
     .speed.kd = 0,
@@ -116,8 +116,9 @@ static void Yaw_Imu_Control(Chassis_t* p_chassis)
 	pid_ctrl_t *imu = &p_chassis->follow_gimbal_pid->angle;
 	imu->target = p_chassis->target->yaw_angle;
 	imu->measure = imu_sensor.info->base_info.yaw;
-	all_pid_calc(&p_chassis->follow_gimbal_pid->angle,&p_chassis->follow_gimbal_pid->speed,p_chassis->target->yaw_angle,
-		imu_sensor.info->base_info.yaw,imu_sensor.info->base_info.rate_yaw,1.f,3);
+	pid_err_cal(imu);
+	imu->err = half_cycle(imu->err, 360);
+	single_pid_ctrl(imu);
 }
 
 
@@ -138,7 +139,7 @@ static void Chassis_Target_Update(Chassis_t* p_chassis)
 			p_chassis->target->cycle_speed = (p_chassis->rc_input->ch0_now/660.f) * p_chassis->target->cycle_max;
 
 			p_chassis->target->yaw_angle -= (rc_sensor.info->ch0/660.f) * MAX_SPIN_SPEED *TIME_STEP;
-			p_chassis->target->yaw_angle = half_cycle(p_chassis->target->yaw_angle, 2*PI);
+			p_chassis->target->yaw_angle = half_cycle(p_chassis->target->yaw_angle, 360);
 			break;
 		case VISION_CTRL:
 
@@ -153,16 +154,18 @@ void Chassis_Torque_Cal(Chassis_t *p_chassis)
 	{
 		case C_SLEEP:
 		Motor_Group.group_sleep(&Motor_Group);	
+		p_chassis->target->speed = 0;
+		p_chassis->target->cycle_speed = 0;
+		p_chassis->target->yaw_angle = imu_sensor.info->base_info.yaw;
 		break;
 		case C_IMU:
 			Yaw_Imu_Control(p_chassis);
-			Motor_Group.motor[WHEEL_L]->ctrl->speed_ctrl->target = p_chassis->target->speed;
+			Motor_Group.motor[WHEEL_L]->ctrl->speed_ctrl->target = p_chassis->target->speed-p_chassis->follow_gimbal_pid->angle.out;
 			Motor_Group.motor[WHEEL_L]->single_set_speed(Motor_Group.motor[WHEEL_L]);
-			Motor_Group.motor[WHEEL_L]->tx_info->torque += p_chassis->follow_gimbal_pid->speed.out;
-			Motor_Group.motor[WHEEL_R]->ctrl->speed_ctrl->target = -(p_chassis->target->speed);
+
+			Motor_Group.motor[WHEEL_R]->ctrl->speed_ctrl->target = -p_chassis->target->speed-p_chassis->follow_gimbal_pid->angle.out;
 			Motor_Group.motor[WHEEL_R]->single_set_speed(Motor_Group.motor[WHEEL_R]);
-			Motor_Group.motor[WHEEL_L]->tx_info->torque -= p_chassis->follow_gimbal_pid->speed.out;
-		break;
+			break;
 		case C_MEC:
 			p_chassis->target->yaw_angle = imu_sensor.info->base_info.yaw;
 			Motor_Group.motor[WHEEL_L]->ctrl->speed_ctrl->target = p_chassis->target->speed + p_chassis->target->cycle_speed;
