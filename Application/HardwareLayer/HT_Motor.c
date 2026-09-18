@@ -14,8 +14,6 @@ static uint8_t Motor_Command[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xF
 static void Motor_Send_Data(Motor_HT_t *motor, uint8_t* buf);
 static void Motor_Send_Command(Motor_HT_t *motor, Motor_MIT_Command_e Command);
 static void HT_Motor_SetControlPara(Motor_HT_t *motor);
-static uint16_t float_to_uint(float x, float x_min, float x_max, uint8_t bits);
-static float uint_to_float(uint16_t x_int, float x_min, float x_max, uint8_t bits);
 static void Encoder_to_Motor_Angle(Motor_HT_t *motor);
 uint8_t flag_rx;
 /**
@@ -381,32 +379,6 @@ static void HT_Motor_SetControlPara(Motor_HT_t *motor)
 	buf[6] = ((kd&0xF)<<4)|(t>>8);
 	buf[7] = t&0xff;
 }
-
-/**
-  * @brief  将float转为uint，并对正负做处理,与通信协议保持一致
-  * @param
-  * @retval 
-  */
-static uint16_t float_to_uint(float x, float x_min, float x_max, uint8_t bits)
-{
-    float span = x_max - x_min;
-    float offset = x_min;
-    
-    return (uint16_t) ((x-offset)*((float)((1<<bits)-1))/span);
-}
-
-/**
-  * @brief  将uint转为float，并对正负做处理
-  * @param
-  * @retval 
-  */
-static float uint_to_float(uint16_t x_int, float x_min, float x_max, uint8_t bits)
-{
-    float span = x_max - x_min;
-    float offset = x_min;
-    return ((float)x_int)*span/((float)((1<<bits)-1)) + offset;
-}
-
 
 /**
   * @brief          将编码器值转化为弧度制(0~2PI)

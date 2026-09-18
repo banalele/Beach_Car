@@ -1,0 +1,25 @@
+*** Using Compiler 'V5.06 update 5 (build 528)', folder: 'D:\Keil_v5\ARM\ARMCC\Bin'
+Build target 'DM-MC02'
+compiling DM_Motor.c...
+..\Application\HardwareLayer\DM_Motor.h(15): warning:  #2532-D: support for trigraphs is disabled
+  	Enter_Motor_Mode,//?????????(???????)
+..\Application\HardwareLayer\DM_Motor.c(16): error:  #147: declaration is incompatible with "int float_to_uint(float, float, float, int)"  (declared at line 60 of "../Application/AlgorithmLayer/rp_math.h")
+  static uint16_t float_to_uint(float x, float x_min, float x_max, uint8_t bits);
+..\Application\HardwareLayer\DM_Motor.c(17): error:  #147-D: declaration is incompatible with "float uint_to_float(int, float, float, int)"  (declared at line 62 of "../Application/AlgorithmLayer/rp_math.h")
+  static float uint_to_float(uint16_t x_int, float x_min, float x_max, uint8_t bits);
+..\Application\HardwareLayer\DM_Motor.c: 1 warning, 2 errors
+compiling HT_Motor.c...
+..\Application\HardwareLayer\HT_Motor.c(17): error:  #147: declaration is incompatible with "int float_to_uint(float, float, float, int)"  (declared at line 60 of "../Application/AlgorithmLayer/rp_math.h")
+  static uint16_t float_to_uint(float x, float x_min, float x_max, uint8_t bits);
+..\Application\HardwareLayer\HT_Motor.c(18): error:  #147-D: declaration is incompatible with "float uint_to_float(int, float, float, int)"  (declared at line 62 of "../Application/AlgorithmLayer/rp_math.h")
+  static float uint_to_float(uint16_t x_int, float x_min, float x_max, uint8_t bits);
+..\Application\HardwareLayer\HT_Motor.c: 0 warnings, 2 errors
+compiling car.c...
+compiling chassis.c...
+..\Application\ModuleLayer\chassis.c(121): warning:  #177-D: function "Yaw_Control"  was declared but never referenced
+  static void Yaw_Control(Chassis_t* p_chassis)
+..\Application\ModuleLayer\chassis.c: 1 warning, 0 errors
+compiling control_task.c...
+"DM-MC02\DM-MC02.axf" - 4 Error(s), 2 Warning(s).
+Target not created.
+Build Time Elapsed:  00:00:26

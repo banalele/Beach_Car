@@ -8,7 +8,7 @@ extern CAN_HandleTypeDef hcan2;
 
 pid_ctrl_t wheel_speed_pid[MOTOR_CNT] = {
 	[WHEEL_L] = {
-	  .kp = 0,//1,
+	  .kp = 1,
 	  .ki = 0,
 	  .kd = 0,
 	  .integral_max = 0,
@@ -16,7 +16,7 @@ pid_ctrl_t wheel_speed_pid[MOTOR_CNT] = {
 	
 	},
 	[WHEEL_R] = {
-	  .kp =0,// 1,
+	  .kp = 1,
 	  .ki = 0,
 	  .kd = 0,
 	  .integral_max = 0,

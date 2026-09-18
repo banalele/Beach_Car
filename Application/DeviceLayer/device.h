@@ -8,7 +8,7 @@
 #include "rc_sensor.h"
 #include "rc_protocol.h"
 #include "motor.h"
-
+#include "car.h"
 /* Exported macro ------------------------------------------------------------*/
 /* Exported types ------------------------------------------------------------*/
 typedef struct dev_list_struct 

@@ -6,7 +6,7 @@
  * @update
  *              v1.0(11-September-2020)
  *              v1.1(13-November-2021)
- *                  1.Ôö¼ÓÎ»²Ù×÷º¯Êý
+ *                  1.å¢žåŠ ä½æ“ä½œå‡½æ•°
  */
  
 /* Includes ------------------------------------------------------------------*/
@@ -21,23 +21,7 @@
 /* Exported functions --------------------------------------------------------*/
 
 /**
- *	@brief	¹ý°ëÈ¦´¦Àí angle£ºÔ´Êý¾Ý cycle:Êý¾Ý·¶Î§
- */
-float motor_half_cycle(float angle, float max)
-{
-	angle = fmodf(angle, max);
-	if (fabsf(angle) > (max / 2))
-	{
-		if (angle >= 0)
-			angle += -max;
-		else
-			angle += max;
-	}
-	return angle;
-}
-
-/**
-  * @brief  µÍÍ¨ÂË²¨
+  * @brief  ä½Žé€šæ»¤æ³¢
   * @param  
   * @retval 
   */
@@ -98,4 +82,52 @@ float DeathZoom(float input, float center, float death)
 	if(abs(input - center) < death)
 		return center;
 	return input;
+}
+
+/*æµ®ç‚¹æ•°çº¿æ€§æ˜ å°„æˆæ•´æ•°*/
+int float_to_uint(float x, float x_min, float x_max, int bits)
+{
+	/// Converts a float to an unsigned int, given range and number of bits
+	///
+	float span = x_max - x_min;
+	float offset = x_min;
+	return (int)((x - offset) * ((float)((1 << bits) - 1)) / span);
+}
+/*æ•´æ•°çº¿æ€§æ˜ å°„æˆæµ®ç‚¹æ•°*/
+float uint_to_float(int x_int, float x_min, float x_max, int bits)
+{
+	/// converts unsigned int to float, given range and number of bits ///
+	float span = x_max - x_min;
+	float offset = x_min;
+	return ((float)x_int) * span / ((float)((1 << bits) - 1)) + offset;
+}
+
+/**
+ * @brief æ­¥è¿›æ»¤æ³¢
+ * @param new_value 
+ * @param last_value 
+ * @param max_step æœ€å¤§æ­¥è¿›å€¼
+ * @return float filtered_value
+ */
+float step_limit_filter(float new_value, float last_value, float max_step)
+{
+    float filtered_value;
+    float difference = new_value - last_value;
+
+    if (fabs(difference) > max_step) {
+        filtered_value = last_value + sgn(difference) * max_step;
+    } else {
+        filtered_value = new_value;
+    }
+    
+    return filtered_value; 
+}
+
+/* åŠå‘¨æœŸå½’ä¸€åŒ–å‡½æ•°ï¼šå°† value å½’ä¸€åŒ–åˆ° [-period/2, period/2] */
+float half_cycle(float value, float period)
+{
+	float half = period * 0.5f;
+	while (value > half)  value -= period;
+	while (value < -half) value += period;
+	return value;
 }

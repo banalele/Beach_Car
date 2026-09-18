@@ -74,7 +74,7 @@ static void Single_Motor_Sleep(Motor_RM_t *motor)
 static void Motor_Set_Speed(Motor_RM_t *motor)
 {
 	pid_ctrl_t* my_speed_ctrl = motor->ctrl->speed_ctrl;
-	my_speed_ctrl->measure = motor->rx_info->encoder_speed;
+	my_speed_ctrl->measure = motor->rx_info->speed;
 	pid_err_cal(my_speed_ctrl);
 	single_pid_ctrl(my_speed_ctrl);
 	motor->tx_info->torque = my_speed_ctrl->out;

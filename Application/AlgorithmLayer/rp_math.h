@@ -7,6 +7,10 @@
  *              v1.0(11-September-2020)
  *              v1.1(13-November-2021)
  *                  1.增加位操作函数
+ * @author CJL
+ * @date 26.8.14
+ * @version V1.2
+ *
  */
 
 #ifndef __RP_MATH_H
@@ -18,6 +22,9 @@
 /* Exported macro ------------------------------------------------------------*/
 #define ANGLE_TO_RAD 0.01745f
 
+#ifndef PI
+#define PI			3.1415926f
+#endif
 typedef enum jugde_logical_e    //逻辑判断
 {
 	Flase = 0,
@@ -49,5 +56,13 @@ float RampFloat(float final, float now, float ramp);
 float DeathZoom(float input, float center, float death);
 /* 低通滤波 */
 float Lowpass(float X_last, float X_new, float K);
-float motor_half_cycle(float angle, float max);
+/*浮点数线性映射成整数*/
+int float_to_uint(float x, float x_min, float x_max, int bits);
+/*整数线性映射成浮点数*/
+float uint_to_float(int x_int, float x_min, float x_max, int bits);
+float my_sqrt(float num);
+/*步进式限幅滤波函数*/
+float step_limit_filter(float new_value, float last_value, float max_step);
+/* 半周期归一化函数：将 value 归一化到 [-period/2, period/2] */
+float half_cycle(float value, float period);
 #endif
