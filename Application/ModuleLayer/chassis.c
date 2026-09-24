@@ -13,7 +13,7 @@ static void Chassis_Rc_Input(Chassis_Rc_Input_t *rc_input);
 static void Chassis_Target_Update(Chassis_t* p_chassis);
 //扭矩计算
 void Chassis_Torque_Cal(Chassis_t *p_chassis);
-
+static void block_check(Chassis_t* p_chassis);
 
 Chassis_Rc_Input_t Chassis_Rc = {0};
 
@@ -23,6 +23,14 @@ Chassis_Target_t My_Chassis_Target =
 	.speed_max = 70.f,
 	.cycle_speed = 0.f,
 	.cycle_max = 25.f,
+	.screen_speed = 5.f,
+	.bucket_speed = -2.f,
+	.bucket_on = 0,
+	.bucket_off = 0,
+	.bucket_lenth = 1.6f,
+	.bucket_find_current = 1000,
+	.block_time = 0,
+	.block_time_max = 60,
 };
 
 Chassis_Imu_Pid_t C_Follow_Pid = 
@@ -45,6 +53,8 @@ Chassis_t Chassis =
 {
 
 	.mode = C_SLEEP,
+
+	.bucket_init = false,
 
 	.target = &My_Chassis_Target,
 
@@ -121,6 +131,24 @@ static void Yaw_Imu_Control(Chassis_t* p_chassis)
 	single_pid_ctrl(imu);
 }
 
+static void Screen_Cal(Chassis_t* p_chassis)
+{
+	Motor_Group.motor[SCREEN]->single_set_speed(Motor_Group.motor[SCREEN]);
+}
+static void Bucket_Cal(Chassis_t* p_chassis)
+{
+	if(!p_chassis->bucket_init)
+	{
+		Motor_Group.motor[BUCKET]->ctrl->speed_ctrl->target = p_chassis->target->bucket_speed;
+		Motor_Group.motor[BUCKET]->single_set_speed(Motor_Group.motor[BUCKET]);
+		block_check(p_chassis);
+	}else
+	{
+		Motor_Group.motor[BUCKET]->tx_info->torque = all_pid_calc(Motor[BUCKET].ctrl->angle_ctrl_outer, Motor[BUCKET].ctrl->angle_ctrl_inner, Motor[BUCKET].ctrl->angle_ctrl_outer->target,
+					 Motor[BUCKET].rx_info->motor_angle_sum, Motor[BUCKET].rx_info->speed, -1.f, 0);
+	}
+	
+}
 
 /**
   * @brief  遥控控制前进旋转（控速度）
@@ -140,6 +168,23 @@ static void Chassis_Target_Update(Chassis_t* p_chassis)
 
 			p_chassis->target->yaw_angle -= (rc_sensor.info->ch0/660.f) * MAX_SPIN_SPEED *TIME_STEP;
 			p_chassis->target->yaw_angle = half_cycle(p_chassis->target->yaw_angle, 360);
+			if(Car.flag.screen)
+			{
+				Motor_Group.motor[SCREEN]->ctrl->speed_ctrl->target = p_chassis->target->screen_speed;
+			}
+			else
+			{
+				Motor_Group.motor[SCREEN]->ctrl->speed_ctrl->target = 0;
+			}
+			if(Car.flag.bucket)
+			{
+				Motor_Group.motor[BUCKET]->ctrl->angle_ctrl_outer->target = p_chassis->target->bucket_on;
+			}else
+			{
+				Motor_Group.motor[BUCKET]->ctrl->angle_ctrl_outer->target = p_chassis->target->bucket_off;
+			}
+
+			
 			break;
 		case VISION_CTRL:
 
@@ -150,6 +195,8 @@ static void Chassis_Target_Update(Chassis_t* p_chassis)
 
 void Chassis_Torque_Cal(Chassis_t *p_chassis)
 {
+	Screen_Cal(p_chassis);
+	Bucket_Cal(p_chassis);
 	switch(p_chassis->mode)
 	{
 		case C_SLEEP:
@@ -158,6 +205,8 @@ void Chassis_Torque_Cal(Chassis_t *p_chassis)
 		p_chassis->target->cycle_speed = 0;
 		p_chassis->target->yaw_angle = imu_sensor.info->base_info.yaw;
 		break;
+		case C_INT:
+			break;
 		case C_IMU:
 			Yaw_Imu_Control(p_chassis);
 			Motor_Group.motor[WHEEL_L]->ctrl->speed_ctrl->target = p_chassis->target->speed-p_chassis->follow_gimbal_pid->angle.out;
@@ -175,6 +224,7 @@ void Chassis_Torque_Cal(Chassis_t *p_chassis)
 
 			break;
 	}
+	
 }
 
 void Chassis_Mode_Update(void)
@@ -188,6 +238,7 @@ void Chassis_Mode_Update(void)
 			Chassis.mode = C_SLEEP;
 		break;
 		case Init_Mode:
+			Chassis.mode = C_INT;
 			break;
 		case Mec_Mode:
 			Chassis.mode = C_MEC;
@@ -198,5 +249,30 @@ void Chassis_Mode_Update(void)
 	}
 
 }
+float torque_current_raw = 0;
+/*堵转检测*/
+static void block_check(Chassis_t* p_chassis)
+{
+	torque_current_raw = Motor[BUCKET].rx_info->torque_current_raw;
+    if (abs(Motor[BUCKET].rx_info->torque_current_raw) >= p_chassis->target->bucket_find_current)
+	{
+		/*堵转判断*/
+		if(p_chassis->target->block_time >= p_chassis->target->block_time_max)
+		{
+			p_chassis->target->block_time = 0;
 
+			p_chassis->target->bucket_off = Motor[BUCKET].rx_info->motor_angle_sum+0.15;
+			p_chassis->target->bucket_on = p_chassis->target->bucket_off + p_chassis->target->bucket_lenth;
 
+			p_chassis->bucket_init = true;
+		}
+		else
+		{
+			p_chassis->target->block_time ++;
+		}
+				
+	}else
+	{
+		p_chassis->target->block_time = 0;
+	}
+}

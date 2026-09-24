@@ -21,7 +21,7 @@
 *.bak
 *.htm
 *.iex
-
+*.uvguix.*
 # 调试器相关文件
 JLinkLog.txt
 JLinkSettings.ini
@@ -39,3 +39,6 @@ Release/
 # 编辑器/IDE 临时文件
 *.swp
 *~
+*.HSSDVProj
+*.jscope
+*.uvguix.*

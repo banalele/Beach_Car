@@ -8,7 +8,7 @@ extern CAN_HandleTypeDef hcan2;
 
 pid_ctrl_t wheel_speed_pid[MOTOR_CNT] = {
 	[WHEEL_L] = {
-	  .kp = 1.5,
+	  .kp = 1.25,
 	  .ki = 0,
 	  .kd = 0,
 	  .integral_max = 0,
@@ -16,7 +16,7 @@ pid_ctrl_t wheel_speed_pid[MOTOR_CNT] = {
 	
 	},
 	[WHEEL_R] = {
-	  .kp = 1.5,
+	  .kp = 1.25,
 	  .ki = 0,
 	  .kd = 0,
 	  .integral_max = 0,
@@ -24,7 +24,7 @@ pid_ctrl_t wheel_speed_pid[MOTOR_CNT] = {
 	
 	},
 	[SCREEN] = {
-		.kp = 0,//1,
+	  .kp = 1.25,
 	  .ki = 0,
 	  .kd = 0,
 	  .integral_max = 0,
@@ -32,11 +32,11 @@ pid_ctrl_t wheel_speed_pid[MOTOR_CNT] = {
 	
 	},
 	[BUCKET] = {
-		.kp =0,// 1,
+	  .kp =0.5,// 1,
 	  .ki = 0,
 	  .kd = 0,
 	  .integral_max = 0,
-	  .out_max = 5.4,
+	  .out_max = 2,
 	},
 
 };
@@ -67,11 +67,11 @@ pid_ctrl_t wheel_angle_inn_pid[MOTOR_CNT] = {
 	
 	},
 	[BUCKET] = {
-		.kp = 0,
+		.kp = 0.3,
 	  .ki = 0,
 	  .kd = 0,
 	  .integral_max = 0,
-	  .out_max = 0,
+	  .out_max = 2,
 	
 	},
 
@@ -103,11 +103,11 @@ pid_ctrl_t wheel_angle_out_pid[MOTOR_CNT] = {
 	
 	},
 	[BUCKET] = {
-		.kp = 0,
+		.kp = 10,
 	  .ki = 0,
 	  .kd = 0,
 	  .integral_max = 0,
-	  .out_max = 3.8,
+	  .out_max = 5,
 	
 	},
 

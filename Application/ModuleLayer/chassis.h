@@ -2,12 +2,13 @@
 #define __CHASSIS_H__
 
 #include "PID.h"
+#include "stdbool.h"
 typedef enum
 {
     C_SLEEP,
+	C_INT,
 	C_MEC,
     C_IMU,
-    C_TURN,
 }Chassis_Mode_e;
 
 typedef struct Chassis_Target_struct_t
@@ -18,6 +19,14 @@ typedef struct Chassis_Target_struct_t
 	float cycle_max;
 	float yaw_angle;
 
+	float screen_speed;
+	float bucket_speed;
+	float bucket_off;
+	float bucket_on;
+	float bucket_lenth;
+	float bucket_find_current;
+	float block_time;
+	float block_time_max;
 }Chassis_Target_t;
 
 typedef struct Chassis_Rc_Input_struct_t {
@@ -46,6 +55,8 @@ typedef struct Chassis_struct_t
 	Chassis_Mode_e mode;
 
 	Chassis_Mode_e last_mode;
+
+	bool bucket_init;
 
 	Chassis_Target_t* target;
 	

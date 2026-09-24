@@ -24,7 +24,11 @@ typedef enum
 	
 }Car_Mode_e;
 
-
+typedef struct
+{
+	bool screen;
+	bool bucket;
+}Car_Flag_t;
 
 typedef struct Car_struct_t
 {
@@ -35,7 +39,8 @@ typedef struct Car_struct_t
 
     uint32_t init_cnt;
     uint32_t init_max;
-	
+
+	Car_Flag_t flag;
 }Car_t;
 
 extern Car_t Car;

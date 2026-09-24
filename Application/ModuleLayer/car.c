@@ -8,6 +8,8 @@ Car_t Car = {
 
 	.init_cnt = 0,
 	.init_max = 2000,
+	.flag.bucket = false,
+	.flag.screen = false,
 };
 uint16_t last_thumbwheel_step[4] ={0};
 void RC_Status_Update(void)
@@ -15,6 +17,8 @@ void RC_Status_Update(void)
 	if (rc_sensor.work_state == DEV_OFFLINE)
 	{
 		Car.mode = Sleep_Mode;
+		Car.flag.bucket = false;
+		Car.flag.screen = false;
 	}else
 	{
 		if(rc_sensor.info->s1 == RC_SW_UP && rc_sensor.info->s2 == RC_SW_DOWN)                
@@ -67,7 +71,29 @@ void RC_Status_Update(void)
 				
 			}
 		}
-		
+
+		if(rc_sensor.info->s1 == RC_SW_MID && rc_sensor.info->s2 == RC_SW_UP) 
+		{
+			if(WHEEL_DOWN_TO_ONCE)
+			{
+				Car.flag.screen = !Car.flag.screen;
+				for (int i = 0; i < 4;i++)
+				{
+					last_thumbwheel_step[i] = rc_sensor.info->thumbwheel.step[i];
+				}
+			}
+		}
+		if(rc_sensor.info->s1 == RC_SW_DOWN && rc_sensor.info->s2 == RC_SW_UP) 
+		{
+			if(WHEEL_DOWN_TO_ONCE)
+			{
+				Car.flag.bucket = !Car.flag.bucket;
+				for (int i = 0; i < 4;i++)
+				{
+					last_thumbwheel_step[i] = rc_sensor.info->thumbwheel.step[i];
+				}
+			}
+		}
 	}
 	
 	
