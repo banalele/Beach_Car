@@ -20,9 +20,9 @@ Chassis_Rc_Input_t Chassis_Rc = {0};
 Chassis_Target_t My_Chassis_Target = 
 {
 	.speed = 0.f,
-	.speed_max = 70.f,
+	.speed_max = 40.f,
 	.cycle_speed = 0.f,
-	.cycle_max = 25.f,
+	.cycle_max = 40.f,
 	.screen_speed = 5.f,
 	.bucket_speed = -2.f,
 	.bucket_on = 0,

@@ -94,6 +94,17 @@ void RC_Status_Update(void)
 				}
 			}
 		}
+		if(rc_sensor.info->s1 == RC_SW_DOWN && rc_sensor.info->s2 == RC_SW_DOWN) 
+		{
+			if(WHEEL_DOWN_TO_ONCE)
+			{
+				for (int i = 0; i < 4;i++)
+				{
+					last_thumbwheel_step[i] = rc_sensor.info->thumbwheel.step[i];
+				}
+				HAL_NVIC_SystemReset();
+			}
+		}
 	}
 	
 	

@@ -117,6 +117,7 @@ static void USART_DMAEx_MultiBuffer_Init(UART_HandleTypeDef *huart, uint32_t *Ds
 // huart->RxEventType = HAL_UART_RXEVENT_IDLE;
 
  huart->RxXferSize    = DataLength*2;
+ huart->RxXferCount   = huart->RxXferSize;
  
 	/*使能串口DMA模式*/
  SET_BIT(huart->Instance->CR3,USART_CR3_DMAR);
@@ -134,6 +135,10 @@ do{
 ((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->M0AR = (uint32_t)DstAddress;
 ((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->M1AR = (uint32_t)SecondMemAddress;
 
+	/*清掉可能残留的 CT，保证每次重新武装都从 0 号缓冲区开始填，
+	  避免上一轮留下的 CT 让第一帧写错缓冲区*/
+CLEAR_BIT(((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->CR, DMA_SxCR_CT);
+
 	/*配置DMA数据传输长度*/
 ((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->NDTR = DataLength;
 
@@ -143,10 +148,45 @@ SET_BIT(((DMA_Stream_TypeDef  *)huart->hdmarx->Instance)->CR, DMA_SxCR_DBM);
 __HAL_DMA_ENABLE(huart->hdmarx);	
 }
 
+/**
+ *	@brief	USART5 接收链武装(IDLE 中断 + 手工配置的 DBM DMA)
+ *	@note	可在任意时刻重复调用，用于软复位后/接收链异常断开后的自愈重连。
+ *			UART5 不是普通的"每字节中断"，一旦 IDLE 中断或 DMA 被关掉，
+ *			或者初次武装时残留了 IDLE / 溢出 / 帧错标志，就会表现为
+ *			"UART5 再也不进中断、遥控器一直离线"。
+ *			所以这里先把脏标志和错误码清干净，再重新武装。
+ */
 void USART5_Init(void)
 {
+	/* 重配置期间先关掉 UART5 中断，避免和正在处理的 IDLE 事件交错 */
+	HAL_NVIC_DisableIRQ(UART5_IRQn);
+
+	huart5.ErrorCode = HAL_UART_ERROR_NONE;
+	huart5.RxState   = HAL_UART_STATE_READY;
+
+	/* 清掉上一轮可能残留的标志：IDLE / 溢出 / 帧错 / 噪声 / 校验 */
+	__HAL_UART_CLEAR_FLAG(&huart5, (UART_CLEAR_IDLEF | UART_CLEAR_OREF | \
+									UART_CLEAR_FEF   | UART_CLEAR_NEF  | UART_CLEAR_PEF));
+
 	USART_DMAEx_MultiBuffer_Init(&huart5, (uint32_t*)&usart5_dma_rxbuf[0], \
 							    (uint32_t*)&usart5_dma_rxbuf[1], USART5_RX_BUF_LEN); // 接收完毕后重启
+
+	HAL_NVIC_ClearPendingIRQ(UART5_IRQn);
+	HAL_NVIC_EnableIRQ(UART5_IRQn);
+}
+
+/**
+ *	@brief	串口错误回调(兜底)
+ *	@note	HAL 在接收出错时会走 UART_EndRxTransfer()，把 DMAR 和 IDLEIE 一起清掉，
+ *			UART5 这种"IDLE 中断 + 手工 DMA"的接收方式一旦被清就再也不会恢复，
+ *			所以这里检测到 UART5 出错就立刻重新武装接收链。
+ */
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
+{
+	if (huart->Instance == UART5)
+	{
+		USART5_Init();
+	}
 }
 
 /**
