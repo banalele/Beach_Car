@@ -22,13 +22,13 @@ Chassis_Target_t My_Chassis_Target =
 	.speed = 0.f,
 	.speed_max = 40.f,
 	.cycle_speed = 0.f,
-	.cycle_max = 40.f,
+	.cycle_max = 30.f,
 	.screen_speed = 5.f,
-	.bucket_speed = -2.f,
+	.bucket_speed = 2.f,
 	.bucket_on = 0,
 	.bucket_off = 0,
-	.bucket_lenth = 1.6f,
-	.bucket_find_current = 1000,
+	.bucket_lenth = 4.65f,
+	.bucket_find_current = 1800,
 	.block_time = 0,
 	.block_time_max = 60,
 };
@@ -133,18 +133,20 @@ static void Yaw_Imu_Control(Chassis_t* p_chassis)
 
 static void Screen_Cal(Chassis_t* p_chassis)
 {
-	Motor_Group.motor[SCREEN]->single_set_speed(Motor_Group.motor[SCREEN]);
+	Motor_Group.motor[SCREEN_L]->single_set_speed(Motor_Group.motor[SCREEN_L]);
+	Motor_Group.motor[SCREEN_R]->single_set_speed(Motor_Group.motor[SCREEN_R]);
+	
 }
 static void Bucket_Cal(Chassis_t* p_chassis)
 {
 	if(!p_chassis->bucket_init)
 	{
-		Motor_Group.motor[BUCKET]->ctrl->speed_ctrl->target = p_chassis->target->bucket_speed;
-		Motor_Group.motor[BUCKET]->single_set_speed(Motor_Group.motor[BUCKET]);
+		Motor[BUCKET].ctrl->speed_ctrl->target = p_chassis->target->bucket_speed;
+		Motor[BUCKET].single_set_speed(&Motor[BUCKET]);
 		block_check(p_chassis);
 	}else
 	{
-		Motor_Group.motor[BUCKET]->tx_info->torque = all_pid_calc(Motor[BUCKET].ctrl->angle_ctrl_outer, Motor[BUCKET].ctrl->angle_ctrl_inner, Motor[BUCKET].ctrl->angle_ctrl_outer->target,
+		Motor[BUCKET].tx_info->torque = all_pid_calc(Motor[BUCKET].ctrl->angle_ctrl_outer, Motor[BUCKET].ctrl->angle_ctrl_inner, Motor[BUCKET].ctrl->angle_ctrl_outer->target,
 					 Motor[BUCKET].rx_info->motor_angle_sum, Motor[BUCKET].rx_info->speed, -1.f, 0);
 	}
 	
@@ -170,18 +172,20 @@ static void Chassis_Target_Update(Chassis_t* p_chassis)
 			p_chassis->target->yaw_angle = half_cycle(p_chassis->target->yaw_angle, 360);
 			if(Car.flag.screen)
 			{
-				Motor_Group.motor[SCREEN]->ctrl->speed_ctrl->target = p_chassis->target->screen_speed;
+				Motor_Group.motor[SCREEN_L]->ctrl->speed_ctrl->target = -p_chassis->target->screen_speed;
+				Motor_Group.motor[SCREEN_R]->ctrl->speed_ctrl->target = p_chassis->target->screen_speed;
 			}
 			else
 			{
-				Motor_Group.motor[SCREEN]->ctrl->speed_ctrl->target = 0;
+				Motor_Group.motor[SCREEN_L]->ctrl->speed_ctrl->target = 0;
+				Motor_Group.motor[SCREEN_R]->ctrl->speed_ctrl->target = 0;
 			}
 			if(Car.flag.bucket)
 			{
-				Motor_Group.motor[BUCKET]->ctrl->angle_ctrl_outer->target = p_chassis->target->bucket_on;
+				Motor[BUCKET].ctrl->angle_ctrl_outer->target = p_chassis->target->bucket_on;
 			}else
 			{
-				Motor_Group.motor[BUCKET]->ctrl->angle_ctrl_outer->target = p_chassis->target->bucket_off;
+				Motor[BUCKET].ctrl->angle_ctrl_outer->target = p_chassis->target->bucket_off;
 			}
 
 			
@@ -209,17 +213,17 @@ void Chassis_Torque_Cal(Chassis_t *p_chassis)
 			break;
 		case C_IMU:
 			Yaw_Imu_Control(p_chassis);
-			Motor_Group.motor[WHEEL_L]->ctrl->speed_ctrl->target = p_chassis->target->speed-p_chassis->follow_gimbal_pid->angle.out;
+			Motor_Group.motor[WHEEL_L]->ctrl->speed_ctrl->target = -p_chassis->target->speed-p_chassis->follow_gimbal_pid->angle.out;
 			Motor_Group.motor[WHEEL_L]->single_set_speed(Motor_Group.motor[WHEEL_L]);
 
-			Motor_Group.motor[WHEEL_R]->ctrl->speed_ctrl->target = -p_chassis->target->speed-p_chassis->follow_gimbal_pid->angle.out;
+			Motor_Group.motor[WHEEL_R]->ctrl->speed_ctrl->target = +p_chassis->target->speed-p_chassis->follow_gimbal_pid->angle.out;
 			Motor_Group.motor[WHEEL_R]->single_set_speed(Motor_Group.motor[WHEEL_R]);
 			break;
 		case C_MEC:
 			p_chassis->target->yaw_angle = imu_sensor.info->base_info.yaw;
-			Motor_Group.motor[WHEEL_L]->ctrl->speed_ctrl->target = p_chassis->target->speed + p_chassis->target->cycle_speed;
+			Motor_Group.motor[WHEEL_L]->ctrl->speed_ctrl->target = -p_chassis->target->speed + p_chassis->target->cycle_speed;
 			Motor_Group.motor[WHEEL_L]->single_set_speed(Motor_Group.motor[WHEEL_L]);
-			Motor_Group.motor[WHEEL_R]->ctrl->speed_ctrl->target = -(p_chassis->target->speed - p_chassis->target->cycle_speed);
+			Motor_Group.motor[WHEEL_R]->ctrl->speed_ctrl->target = +(p_chassis->target->speed + p_chassis->target->cycle_speed);
 			Motor_Group.motor[WHEEL_R]->single_set_speed(Motor_Group.motor[WHEEL_R]);
 
 			break;
@@ -261,8 +265,8 @@ static void block_check(Chassis_t* p_chassis)
 		{
 			p_chassis->target->block_time = 0;
 
-			p_chassis->target->bucket_off = Motor[BUCKET].rx_info->motor_angle_sum+0.15;
-			p_chassis->target->bucket_on = p_chassis->target->bucket_off + p_chassis->target->bucket_lenth;
+			p_chassis->target->bucket_off = Motor[BUCKET].rx_info->motor_angle_sum-0.05f;
+			p_chassis->target->bucket_on = p_chassis->target->bucket_off - p_chassis->target->bucket_lenth;
 
 			p_chassis->bucket_init = true;
 		}

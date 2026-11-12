@@ -35,7 +35,7 @@ static void Encoder_Sum_Cal(Motor_RM_t *motor);
   */
 static void Motor_Set_Torque(Motor_RM_t *motor)
 {
-	uint8_t Id = motor->born_info->rxId*2;
+	uint8_t Id = motor->born_info->rxId%4*2;
 	Torque_to_Raw_Current(motor);
 	motor->tx_info->tx_buff[Id] = (uint8_t)(motor->tx_info->torque_current_raw >> 8);
 	motor->tx_info->tx_buff[Id+1] = (uint8_t)(motor->tx_info->torque_current_raw);

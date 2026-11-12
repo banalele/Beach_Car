@@ -18,8 +18,12 @@ void CAN1_rxDataHandler(uint32_t rxId, uint8_t *rxBuf)
 			Motor[WHEEL_R].rx(&Motor[WHEEL_R],rxBuf);
 			break;
 		
-		case ID_SCREEN:
-			Motor[SCREEN].rx(&Motor[SCREEN],rxBuf);
+		case ID_SCREEN_L:
+			Motor[SCREEN_L].rx(&Motor[SCREEN_L],rxBuf);
+			break;
+		
+		case ID_SCREEN_R:
+			Motor[SCREEN_R].rx(&Motor[SCREEN_R],rxBuf);
 			break;
 		
 		case ID_BUCKET:
@@ -31,7 +35,7 @@ void CAN1_rxDataHandler(uint32_t rxId, uint8_t *rxBuf)
 
 
 /**
- *  @brief  CAN2 ��������
+ *  @brief  CAN2
  */
 void CAN2_rxDataHandler(uint32_t rxId, uint8_t *rxBuf)
 {

@@ -18,12 +18,15 @@ for(;;)
 	if (rc_sensor.work_state == DEV_ONLINE) // 开控云台复位
 	{
 		Motor_Group.group_set_torque(&Motor_Group);
+		Motor[BUCKET].single_set_torque(&Motor[BUCKET]);
 	}
 	else
 	{
 		Car.mode = Sleep_Mode;
 		Motor_Group.group_sleep(&Motor_Group);
+		Motor[BUCKET].single_sleep(&Motor[BUCKET]);
 		Motor_Group.group_set_torque(&Motor_Group);
+		Motor[BUCKET].single_set_torque(&Motor[BUCKET]);
 	}
     
 	osDelay(1);
